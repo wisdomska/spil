@@ -27,9 +27,7 @@ const key = (name) => {
 };
 
 const site =
-  target === "production"
-    ? "https://spil-party.vercel.app"
-    : "https://spil-party-preview.vercel.app";
+  target === "production" ? "https://spil.wisdomska.site" : "https://spil-party-preview.vercel.app";
 
 const vars = [
   ["NEXT_PUBLIC_SITE_URL", site, "plain"],

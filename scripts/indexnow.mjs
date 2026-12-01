@@ -2,9 +2,9 @@
 // Tells IndexNow search engines (Bing, Yandex, Seznam, Naver) about every page in the sitemap,
 // so new and changed pages are crawled within hours. Google does not use IndexNow.
 // The key is public by design: search engines check it at /<key>.txt on the site.
-// Usage: node scripts/indexnow.mjs https://spil-party.vercel.app
+// Usage: node scripts/indexnow.mjs https://spil.wisdomska.site
 const KEY = "65a87a8063752ada639304feb9226dfb";
-const site = (process.argv[2] ?? "https://spil-party.vercel.app").replace(/\/$/, "");
+const site = (process.argv[2] ?? "https://spil.wisdomska.site").replace(/\/$/, "");
 const host = new URL(site).host;
 
 const sitemap = await (await fetch(`${site}/sitemap.xml`)).text();

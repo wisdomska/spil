@@ -43,7 +43,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      SITE: ${{ github.ref_name == 'main' && 'https://spil-party.vercel.app' || 'https://spil-party-preview.vercel.app' }}
+      SITE: ${{ github.ref_name == 'main' && 'https://spil.wisdomska.site' || 'https://spil-party-preview.vercel.app' }}
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6

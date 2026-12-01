@@ -713,7 +713,7 @@
     "topped": "{name} won the round.",
     "toppedTie": "{names} tied for the win.",
     "awardLine": "{award}: {name}",
-    "domain": "spil-party.vercel.app",
+    "domain": "spil.wisdomska.site",
     "duoHeadline": "How well we know each other: {pct}%"
   },
   "sheet": {

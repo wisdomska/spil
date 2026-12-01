@@ -6,7 +6,7 @@ How SPIL runs, deploys and recovers. Everything here is on free tiers.
 
 | Environment | URL                                   | Branch    | Supabase project                        |
 | ----------- | ------------------------------------- | --------- | --------------------------------------- |
-| Production  | https://spil-party.vercel.app         | `main`    | `spil-prod` (`vhrtnirvvkiybxjufmsm`)    |
+| Production  | https://spil.wisdomska.site           | `main`    | `spil-prod` (`vhrtnirvvkiybxjufmsm`)    |
 | Staging     | https://spil-party-preview.vercel.app | `preview` | `spil-preview` (`cambebifktqgnbthumzq`) |
 | PR previews | `spil-party-git-<branch>-…vercel.app` | any PR    | `spil-preview`                          |
 | Local       | http://localhost:3000                 | any       | `spil-preview` via `.env.local`         |

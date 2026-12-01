@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 
 /** The public address. Canonical links, the sitemap and structured data all point here. */
-export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://spil-party.vercel.app"
-).replace(/\/$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://spil.wisdomska.site").replace(
+  /\/$/,
+  "",
+);
 
 /**
  * Only production is indexed. Staging and PR previews serve the same pages, and letting search

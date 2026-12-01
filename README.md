@@ -2,7 +2,7 @@
 
 A mobile-first party game. A host starts a private room and shares the link, friends join with a nickname, everyone privately answers "Have you ever..." questions, guesses each other's Spill Score, then watches an animated reveal with awards and shares a result card.
 
-- Production: https://spil-party.vercel.app (admin at `/admin`)
+- Production: https://spil.wisdomska.site (admin at `/admin`)
 - Staging: https://spil-party-preview.vercel.app
 
 ## Stack

@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       matrix:
         url:
-          - https://spil-party.vercel.app/api/health
+          - https://spil.wisdomska.site/api/health
           - https://spil-party-preview.vercel.app/api/health
     steps:
       - name: Ping ${{ matrix.url }}

@@ -9,7 +9,7 @@ import { join } from "node:path";
 
 const TARGETS = {
   preview: { ref: "cambebifktqgnbthumzq", site: "https://spil-party-preview.vercel.app" },
-  production: { ref: "vhrtnirvvkiybxjufmsm", site: "https://spil-party.vercel.app" },
+  production: { ref: "vhrtnirvvkiybxjufmsm", site: "https://spil.wisdomska.site" },
 };
 
 const target = TARGETS[process.argv[2]];
@@ -29,7 +29,7 @@ try {
     .replace(/^site_url = .*$/m, `site_url = "${target.site}"`)
     .replace(
       /^additional_redirect_urls = .*$/m,
-      `additional_redirect_urls = ["${target.site}/**", "https://spil-party.vercel.app/**", "https://*-spil-party*.vercel.app/**", "http://localhost:3000/**"]`,
+      `additional_redirect_urls = ["${target.site}/**", "https://spil.wisdomska.site/**", "https://spil-party.vercel.app/**", "https://*-spil-party*.vercel.app/**", "http://localhost:3000/**"]`,
     );
   // Free projects on the default email provider reject template changes; push them only once
   // custom SMTP is configured (pass --with-templates).

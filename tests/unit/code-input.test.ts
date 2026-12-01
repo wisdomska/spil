@@ -6,6 +6,7 @@ describe("codeIn (pasting on /join)", () => {
     expect(codeIn("https://spil-party.vercel.app/r/8z6f")).toBe("8Z6F");
     expect(codeIn("https://spil-party.vercel.app/r/8Z6F/me")).toBe("8Z6F");
     expect(codeIn("https://spil-party.vercel.app/join?code=ABCD")).toBe("ABCD");
+    expect(codeIn("https://spil.wisdomska.site/r/8z6f")).toBe("8Z6F");
   });
 
   it("finds the code in a message or on its own", () => {

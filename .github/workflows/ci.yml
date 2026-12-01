@@ -57,7 +57,7 @@ jobs:
       - name: Build
         run: pnpm build
         env:
-          NEXT_PUBLIC_SITE_URL: https://spil-party.vercel.app
+          NEXT_PUBLIC_SITE_URL: https://spil.wisdomska.site
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
       - name: Service-role key must not reach the client bundle
