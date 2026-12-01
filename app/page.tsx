@@ -24,6 +24,16 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
+/** The creator, one entity across the site's structured data (search and AI answers). */
+const CREATOR = {
+  "@type": "Person",
+  "@id": "https://wisdomska.site/#person",
+  name: "Wisdom Senya Agbetsiafa",
+  alternateName: "Senya",
+  url: "https://wisdomska.site",
+  sameAs: ["https://github.com/wisdomska"],
+};
+
 export default async function Landing() {
   const t = await getTranslations("landing");
   const c = await getTranslations("common");
@@ -124,9 +134,15 @@ export default async function Landing() {
               name: "SPIL",
               // "spil" alone is also a common Danish word and several apps are called Spill;
               // the alternate names tie the brand to this site (Google's site name signal).
-              alternateName: ["SPIL Party", "SPIL party games", "spil-party"],
+              alternateName: [
+                "SPIL Party",
+                "SPIL party games",
+                "spil-party",
+                "spil.wisdomska.site",
+              ],
+              "@id": `${absolute("/")}#website`,
               url: absolute("/"),
-              publisher: { "@type": "Person", name: "Senya", url: "https://wisdomska.site" },
+              publisher: CREATOR,
               description: m("description"),
               inLanguage: "en",
             },
@@ -149,7 +165,9 @@ export default async function Landing() {
               offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
               inLanguage: "en",
               image: absolute("/og"),
-              author: { "@type": "Person", name: "Senya", url: "https://wisdomska.site" },
+              author: CREATOR,
+              // The case study on the creator's site describes the same app.
+              sameAs: ["https://wisdomska.site/work/spil"],
             },
           ]}
         />

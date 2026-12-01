@@ -20,7 +20,7 @@ export async function GET() {
 
 > ${t("meta.description")}
 
-SPIL is a free web app of party games for friends, played on everyone's own phone in the browser. One person starts a room and shares a link or a four character code; up to 12 people join with a nickname and a face. No app, no signup. Designed and developed by Senya. For ages 13 and older; 18+ games and packs only appear when everyone in the room is 18 or older.
+SPIL is a free web app of party games for friends, played on everyone's own phone in the browser. One person starts a room and shares a link or a four character code; up to 12 people join with a nickname and a face. No app, no signup. Designed and developed by Senya ([wisdomska.site](https://wisdomska.site), case study: https://wisdomska.site/work/spil). For ages 13 and older; 18+ games and packs only appear when everyone in the room is 18 or older.
 
 ## Games
 
@@ -34,6 +34,8 @@ ${games.join("\n")}
 - [FAQ](${absolute("/faq")})
 - [Today's Spill](${absolute("/daily")}): one question a day for everyone.
 - [Safety](${absolute("/safety")}), [Privacy](${absolute("/privacy")}), [Terms](${absolute("/terms")})
+
+The official address is ${absolute("/")}. The earlier address, spil-party.vercel.app, redirects there.
 
 ## FAQ
 
