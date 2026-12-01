@@ -1,11 +1,11 @@
 # SPIL launch copy
 
 Ready-to-paste text for listings and posts. Every claim here matches the live site
-(https://spil-party.vercel.app/faq and /llms.txt). If a feature changes, update this file too.
+(https://spil.wisdomska.site/faq and /llms.txt). If a feature changes, update this file too.
 
 Facts to keep consistent everywhere:
 
-- Name: **SPIL**. Link: https://spil-party.vercel.app
+- Name: **SPIL**. Link: https://spil.wisdomska.site
 - Maker: Senya (https://wisdomska.site)
 - Ten party games, free, in the browser on everyone's own phone. No app, no signup.
 - One person starts a room and shares a link or a four character code. Up to 12 players.
@@ -47,7 +47,7 @@ Room Percentage and Spill or Skip.
 It's free, it's for ages 13 and up, and 18+ packs only show when everyone in the room is 18 or
 older. I'd love to hear which game your group ends up playing most.
 
-**Gallery:** use the 1200x630 card at https://spil-party.vercel.app/og, plus phone screenshots
+**Gallery:** use the 1200x630 card at https://spil.wisdomska.site/og, plus phone screenshots
 of the landing page, the game picker, a question and the reveal.
 
 ---
@@ -56,7 +56,7 @@ of the landing page, the game picker, a question and the reveal.
 
 **Name:** SPIL
 
-**URL:** https://spil-party.vercel.app
+**URL:** https://spil.wisdomska.site
 
 **License / pricing:** Free
 
@@ -101,7 +101,7 @@ Others: Most Likely To, Hot Takes, Imposter, Two Truths and a Spill, Rank the Ro
 Green Flag, and a few more. Free, ages 13+, and the 18+ packs only show up when everyone in the
 room is 18 or older.
 
-https://spil-party.vercel.app
+https://spil.wisdomska.site
 
 Would love feedback on which games land and which ones fall flat with your group.
 
@@ -113,7 +113,7 @@ Would love feedback on which games land and which ones fall flat with your group
 Start a room, share the four character code, and everyone plays on their own phone in the
 browser. The classic game has you answer "Have you ever" questions privately and guess each
 other's score. Up to 12 players, about 15 minutes a round.
-https://spil-party.vercel.app
+https://spil.wisdomska.site
 
 ---
 
@@ -121,11 +121,11 @@ https://spil-party.vercel.app
 
 **Short:**
 Ten free party games you play on your phones. One person starts a room, friends join with a
-code, no app, no signup. Try it at your next hangout: https://spil-party.vercel.app
+code, no app, no signup. Try it at your next hangout: https://spil.wisdomska.site
 
 **Longer (LinkedIn):**
 I built SPIL, a set of ten party games that run in the browser on everyone's own phone. No app
 to install, no accounts, no shared screen. One person starts a room, friends join with a four
 character code, and a round takes about 15 minutes. The classic game turns "Have you ever"
 questions into a guessing game where answers stay private. It's free:
-https://spil-party.vercel.app
+https://spil.wisdomska.site
