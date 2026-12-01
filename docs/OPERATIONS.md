@@ -4,27 +4,27 @@ How SPIL runs, deploys and recovers. Everything here is on free tiers.
 
 ## Environments
 
-| Environment | URL                                   | Branch    | Supabase project                        |
-| ----------- | ------------------------------------- | --------- | --------------------------------------- |
-| Production  | https://spil.wisdomska.site           | `main`    | `spil-prod` (`vhrtnirvvkiybxjufmsm`)    |
-| Staging     | https://spil-party-preview.vercel.app | `preview` | `spil-preview` (`cambebifktqgnbthumzq`) |
-| PR previews | `spil-party-git-<branch>-…vercel.app` | any PR    | `spil-preview`                          |
-| Local       | http://localhost:3000                 | any       | `spil-preview` via `.env.local`         |
+| Environment | URL                         | Branch | Supabase project                     |
+| ----------- | --------------------------- | ------ | ------------------------------------ |
+| Production  | https://spil.wisdomska.site | `main` | `spil-prod` (`vhrtnirvvkiybxjufmsm`) |
+| Local / CI  | http://localhost:3000       | `main` | local Supabase (`supabase start`)    |
 
-Admin console: `/admin` on each environment.
+There is no staging site (owner decision 2026-12-01): every deployed request counts against the
+Vercel team's CPU allowance, which all of the owner's apps share. Vercel builds `main` only.
+
+Admin console: `/admin`.
 
 ## Release flow
 
-1. Work on a feature branch, open a PR into `preview`.
+1. Commit to `main` (Conventional Commits, authored as the owner) and push.
 2. CI (`.github/workflows/ci.yml`) runs authorship, typecheck, lint, format, copy rules, unit tests
-   with coverage, build, the service-role leak scan, pgTAP and the API tests. Vercel builds a PR preview.
-3. When green, squash the branch to one commit authored by the owner and fast-forward `preview` to it
-   (`git push origin <branch>:refs/heads/preview`). GitHub marks the PR merged. See `CONTRIBUTING.md`.
-4. The push to `preview` runs `.github/workflows/deploy.yml`: migrations and auth settings go to
-   `spil-preview`, then, once Vercel serves the new commit (`/api/version`), Lighthouse, the security
-   header check, the bundle key scan and the Playwright smoke test run against the staging URL.
-5. Release: PR `preview` into `main`, fast-forward `main`, tag `vX.Y.Z`. The same deploy workflow then
-   migrates `spil-prod` and verifies production.
+   with coverage, build, the service-role leak scan, pgTAP, the API tests and the Playwright smoke
+   test, all against a local copy of the app and database inside the job.
+3. The same push runs `.github/workflows/deploy.yml`: migrations and auth settings go to
+   `spil-prod`, then, once Vercel serves the new commit (`/api/version`), Lighthouse, the security
+   header check, the bundle key scan, the indexing checks and the IndexNow ping run against
+   production.
+4. The nightly workflow runs the full, cross-browser and design suites on a local copy.
 
 The deploy workflow needs the `SUPABASE_ACCESS_TOKEN` repository secret (a Supabase personal access
 token). Without it, the migrate job prints a warning and skips; apply migrations by hand (below).

@@ -1,11 +1,11 @@
 name: deploy
 
-# Merges to preview apply migrations to spil-preview; merges to main apply them to spil-prod.
-# Vercel deploys the app itself (Git integration). Then the live deployment is checked with
-# Lighthouse and the Playwright smoke test.
+# Every push to main applies migrations to spil-prod; Vercel deploys the app itself (Git
+# integration, main only). Then the live site is checked with Lighthouse and a few requests.
+# The game itself is tested on a local copy in CI, never on the live site.
 on:
   push:
-    branches: [preview, main]
+    branches: [main]
 
 concurrency:
   group: deploy-${{ github.ref }}
@@ -18,8 +18,8 @@ jobs:
     timeout-minutes: 15
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-      PROJECT_REF: ${{ github.ref_name == 'main' && 'vhrtnirvvkiybxjufmsm' || 'cambebifktqgnbthumzq' }}
-      TARGET: ${{ github.ref_name == 'main' && 'production' || 'preview' }}
+      PROJECT_REF: vhrtnirvvkiybxjufmsm
+      TARGET: production
     steps:
       - uses: actions/checkout@v7
       - uses: supabase/setup-cli@v3
@@ -43,7 +43,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      SITE: ${{ github.ref_name == 'main' && 'https://spil.wisdomska.site' || 'https://spil-party-preview.vercel.app' }}
+      SITE: https://spil.wisdomska.site
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -60,10 +60,8 @@ jobs:
             sleep 20
           done
           echo "::error::deployment for $GITHUB_SHA did not go live"; exit 1
-      # Staging is deliberately noindex (it must not compete with production), so Lighthouse skips
-      # the crawlable audit there; production is scored on it and checked again below.
       - name: Lighthouse (mobile)
-        run: npx -y @lhci/cli@0.15.1 autorun --collect.url="$SITE/" --collect.url="$SITE/join" --collect.url="$SITE/how-to-play" ${{ github.ref_name != 'main' && '--collect.settings.skipAudits=is-crawlable' || '' }}
+        run: npx -y @lhci/cli@0.15.1 autorun --collect.url="$SITE/" --collect.url="$SITE/join" --collect.url="$SITE/how-to-play"
       - name: Security headers
         run: |
           h=$(curl -sI "$SITE/")
@@ -83,36 +81,13 @@ jobs:
             code=$(curl -s -o /dev/null -w "%{http_code}" "$SITE$path")
             [ "$code" = 200 ] || { echo "::error::$path returned $code"; exit 1; }
           done
-      # Search and AI crawlers may index production and nothing else.
-      - name: Indexing is open on production only
+      - name: Indexing is open
         run: |
           robots=$(curl -fsS "$SITE/robots.txt")
           home=$(curl -fsS "$SITE/")
-          if [ "${{ github.ref_name }}" = main ]; then
-            echo "$robots" | grep -q "Sitemap: $SITE/sitemap.xml" || { echo "::error::robots.txt has no sitemap"; exit 1; }
-            echo "$home" | grep -q 'name="robots" content="noindex' && { echo "::error::production is noindex"; exit 1; } || true
-            curl -fsS "$SITE/sitemap.xml" | grep -q "<loc>$SITE/games</loc>" || { echo "::error::sitemap is missing pages"; exit 1; }
-          else
-            echo "$robots" | grep -qx "Disallow: /" || { echo "::error::staging robots.txt allows crawling"; exit 1; }
-            echo "$home" | grep -q 'name="robots" content="noindex' || { echo "::error::staging is indexable"; exit 1; }
-          fi
+          echo "$robots" | grep -q "Sitemap: $SITE/sitemap.xml" || { echo "::error::robots.txt has no sitemap"; exit 1; }
+          echo "$home" | grep -q 'name="robots" content="noindex' && { echo "::error::production is noindex"; exit 1; } || true
+          curl -fsS "$SITE/sitemap.xml" | grep -q "<loc>$SITE/games</loc>" || { echo "::error::sitemap is missing pages"; exit 1; }
       # Bing and the other IndexNow engines hear about every page as soon as production changes.
       - name: Send the sitemap to IndexNow
-        if: github.ref_name == 'main'
         run: node scripts/indexnow.mjs "$SITE"
-      # Production has Turnstile, which is built to stop a headless browser creating rooms, so the
-      # full game runs on staging only.
-      - run: pnpm exec playwright install --with-deps chromium
-        if: github.ref_name != 'main'
-      - name: Smoke test on the live deployment
-        if: github.ref_name != 'main'
-        run: pnpm e2e:smoke
-        env:
-          E2E_BASE_URL: ${{ env.SITE }}
-          NEXT_PUBLIC_SUPABASE_URL: ${{ github.ref_name == 'main' && 'https://vhrtnirvvkiybxjufmsm.supabase.co' || 'https://cambebifktqgnbthumzq.supabase.co' }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ github.ref_name == 'main' && secrets.PROD_ANON_KEY || secrets.PREVIEW_ANON_KEY }}
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: playwright-report-${{ github.ref_name }}
-          path: playwright-report

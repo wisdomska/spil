@@ -3,7 +3,7 @@ name: ci
 on:
   pull_request:
   push:
-    branches: [main, preview]
+    branches: [main]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -110,6 +110,18 @@ jobs:
         run: pnpm test:api
         env:
           API_BASE_URL: http://localhost:3000
+      # The game itself, on this local copy: no deployed site is touched, so tests cost nothing
+      # on Vercel. The bot check is off locally (no Turnstile secret).
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Smoke test (full game on three phones)
+        run: pnpm e2e:smoke
+        env:
+          E2E_BASE_URL: http://localhost:3000
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report-smoke
+          path: playwright-report
       - name: App log on failure
         if: failure()
         run: tail -100 /tmp/next.log || true

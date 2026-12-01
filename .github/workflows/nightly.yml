@@ -1,6 +1,7 @@
 name: nightly
 
-# Full end-to-end, cross-browser and accessibility suites against staging.
+# Full end-to-end, cross-browser and design-parity suites, against a local copy of the app and
+# database built in this job. No deployed site is used, so the suites cost nothing on Vercel.
 on:
   schedule:
     - cron: "30 2 * * *"
@@ -13,55 +14,56 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [e2e, e2e:cross]
-    env:
-      E2E_BASE_URL: https://spil-party-preview.vercel.app
-      NEXT_PUBLIC_SUPABASE_URL: https://cambebifktqgnbthumzq.supabase.co
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.PREVIEW_ANON_KEY }}
+        suite: [e2e, e2e:cross, visual]
     steps:
       - uses: actions/checkout@v7
+      - uses: supabase/setup-cli@v3
         with:
-          ref: preview
+          version: 2.121.0
+      - name: Start local Supabase
+        run: supabase start -x imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor,storage-api
+      - run: supabase db reset
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Point the app at local Supabase
+        run: |
+          supabase status -o env > /tmp/sb.env
+          . /tmp/sb.env
+          {
+            echo "APP_ENV=local"
+            echo "NEXT_PUBLIC_SITE_URL=http://localhost:3000"
+            echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
+            echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
+            echo "CRON_SECRET=ci-cron-secret"
+            echo "E2E_BASE_URL=http://localhost:3000"
+            echo "DESIGN_URL=http://localhost:4500"
+          } >> "$GITHUB_ENV"
+      - name: Build and start the app
+        run: |
+          pnpm build
+          pnpm start > /tmp/next.log 2>&1 &
+          for i in $(seq 1 60); do curl -fsS http://localhost:3000/api/health && break; sleep 2; done
       - name: Install browsers
         run: pnpm exec playwright install --with-deps chromium ${{ matrix.suite == 'e2e:cross' && 'webkit firefox msedge' || '' }}
-      - run: pnpm ${{ matrix.suite }}
+      - name: Design files
+        if: matrix.suite == 'visual'
+        run: npx -y serve@14.2.4 design -l 4500 &
+      - name: Run ${{ matrix.suite }}
+        run: pnpm ${{ matrix.suite == 'visual' && 'test:visual' || matrix.suite }}
+        continue-on-error: ${{ matrix.suite == 'visual' }}
       - uses: actions/upload-artifact@v7
-        if: failure()
+        if: failure() || matrix.suite == 'visual'
         with:
-          name: playwright-report-${{ matrix.suite == 'e2e' && 'main' || 'cross' }}
-          path: playwright-report
-
-  visual:
-    # Design parity: every design frame against staging, diffs uploaded for review.
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    env:
-      E2E_BASE_URL: https://spil-party-preview.vercel.app
-      DESIGN_URL: http://localhost:4500
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: preview
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: npx -y serve@14.2.4 design -l 4500 &
-      - run: pnpm test:visual
-        continue-on-error: true
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: design-parity
+          name: report-${{ matrix.suite == 'e2e:cross' && 'cross' || matrix.suite }}
           path: |
+            playwright-report
             tests/visual/report.json
             tests/visual/diff
+      - name: App log on failure
+        if: failure()
+        run: tail -100 /tmp/next.log || true

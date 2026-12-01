@@ -8,7 +8,7 @@
 - Service-role key only in server code. Every table has RLS and a pgTAP test.
 - Run `pnpm typecheck && pnpm lint && pnpm test` before every commit; `pnpm e2e:smoke` before every PR.
 - Git: commits authored as wisdomska(senya). Never add Co-Authored-By trailers, "Generated with" footers or any AI attribution in commits, PRs, code or docs. The commit-msg hook enforces this.
-- Branches: feat/_, fix/_, chore/\* → PR into `preview` → PR `preview` → `main`. Squash merges, Conventional Commits.
+- One branch: `main`. Commit and push to `main` (Conventional Commits); Vercel builds `main` only. There is no staging site: the game is tested on a local copy in CI (`ci.yml`, `nightly.yml`), never on a deployed site.
 - Production URL: https://spil.wisdomska.site (the old https://spil-party.vercel.app redirects there)
 
 @AGENTS.md
