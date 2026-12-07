@@ -14,9 +14,8 @@
   "framework": "nextjs",
   "git": {
     "deploymentEnabled": {
-      "feat/**": false,
-      "fix/**": false,
-      "chore/**": false
+      "**": false,
+      "main": true
     }
   }
 }
