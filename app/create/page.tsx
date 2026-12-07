@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { pageMetadata } from "@/lib/seo";
-import { headers } from "next/headers";
-import { connection } from "next/server";
 import { Suspense } from "react";
 import { IntlScope } from "@/components/site/IntlScope";
 import { SiteHeader } from "@/components/site/SiteHeader";
-import { livePacks } from "@/lib/api/packs";
-import { getSettings } from "@/lib/flags";
+import { cachedLivePacks, cachedSettings } from "@/lib/cached";
 import { CreateRoom, PickerSkeleton } from "./CreateRoom";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -20,11 +17,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Picker() {
-  // Packs and settings change from the admin console: always read them per request. Only the
-  // 13+ packs are rendered here; older bands fetch theirs after the age screen (SPIL-02), so an
-  // under-18 player's page never carries an adult pack.
-  await connection();
-  const [packs, settings, h] = await Promise.all([livePacks(13), getSettings(), headers()]);
+  // Packs and settings change only when an admin edits them: the page is built once and rebuilt
+  // on the next visit after a change (lib/cache-tags.ts). Only the 13+ packs are rendered here;
+  // older bands fetch theirs after the age screen (SPIL-02), so an under-18 player's page never
+  // carries an adult pack.
+  const [packs, settings] = await Promise.all([cachedLivePacks(13), cachedSettings()]);
   return (
     <IntlScope scope="create">
       <CreateRoom
@@ -32,7 +29,6 @@ async function Picker() {
         questionsPerGame={settings.questionsPerGame}
         ageLockHours={settings.ageLockHours}
         disabledModes={settings.disabledModes}
-        country={h.get("x-vercel-ip-country")}
       />
     </IntlScope>
   );

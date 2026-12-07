@@ -14,6 +14,7 @@ import { api } from "@/lib/api/client";
 import type { Pack, PackSection } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { countOptions, defaultCount, defaultEdition, type AgeBand, type Edition } from "@/lib/game";
+import { deviceCountry } from "@/lib/setup/deviceCountry";
 import { readEdition } from "@/lib/setup/lastGame";
 import { EditionChips } from "./EditionChips";
 import { useIsDesktop } from "@/lib/useMedia";
@@ -36,8 +37,6 @@ type PackPickerProps = {
   cta: (packName: string) => string;
   busy?: boolean;
   onContinue: (packId: string, questionCount: number, edition: Edition) => void;
-  /** Where the host is (ISO country from the edge), for the best-fit edition. */
-  country?: string | null;
   /** Shown above the Continue button (the visible bot check, SPIL-05). */
   aboveCta?: React.ReactNode;
   /** Shown under the Continue button: why the last try failed (SPIL-05). */
@@ -60,7 +59,6 @@ export function PackPicker({
   onContinue,
   aboveCta,
   error,
-  country,
 }: PackPickerProps) {
   const t = useTranslations("packs");
   const ti = useTranslations("packInfo.purity");
@@ -78,6 +76,8 @@ export function PackPicker({
   // Mounts only after the age check on the phone, so storage is there to read.
   const [savedEdition] = useState(readEdition);
   const editions = pack?.editions ?? [];
+  // The phone's time zone stands in for its country (lib/setup/deviceCountry.ts).
+  const [country] = useState(deviceCountry);
   const edition = defaultEdition(editions, pickedEdition ?? savedEdition, country);
   const total = pack?.editionCounts?.[edition] ?? pack?.questionCount ?? 0;
   const [chosen, setChosen] = useState<number | null>(initialCount ?? null);

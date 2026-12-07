@@ -57,7 +57,11 @@ export function ProfileForm({ code, initialRoom }: { code: string; initialRoom?:
     retry: false,
     // A game in progress: keep checking, so this phone opens the form as soon as the room is
     // back in the lobby for the rematch (same code, same link).
-    refetchInterval: (q) => (q.state.data && q.state.data.status !== "lobby" ? 3000 : false),
+    // A closed room never reopens, so it stops checking then.
+    refetchInterval: (q) =>
+      q.state.data && q.state.data.status !== "lobby" && q.state.data.status !== "closed"
+        ? 3000
+        : false,
   });
 
   // Already in this room on this device: go straight back to it.

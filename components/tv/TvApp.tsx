@@ -22,7 +22,13 @@ export function TvApp({ code, token }: { code: string; token: string }) {
   const q = useQuery({
     queryKey: ["tv", code, token],
     queryFn: () => api<TvState>("GET", `/rooms/${code}/tv?t=${encodeURIComponent(token)}`),
-    refetchInterval: 2000,
+    // Stops once nothing can change any more: the room closed, or the screen was unpaired or
+    // Party Mode switched off (each request wakes a server function).
+    refetchInterval: (q) => {
+      const c = q.state.error instanceof ClientApiError ? q.state.error.code : "";
+      if (c === "TV_NOT_PAIRED" || c === "FEATURE_OFF") return false;
+      return q.state.data?.room.status === "closed" ? false : 2000;
+    },
     retry: 1,
   });
 

@@ -29,6 +29,17 @@ Admin console: `/admin`.
 The deploy workflow needs the `SUPABASE_ACCESS_TOKEN` repository secret (a Supabase personal access
 token). Without it, the migrate job prints a warning and skips; apply migrations by hand (below).
 
+## Keeping server work low
+
+Every request that runs on the server counts against the Vercel team's CPU allowance, which the
+owner's apps share. So pages and public routes whose content only changes when an admin edits it
+(`/create`, `/daily`, `/how-to-play`, `/api/v1/notice`, `/api/v1/account/ready`) are built once
+and served from the cache (`lib/cached.ts`). Every audited admin change and `invalidateConfig()`
+expire them (`lib/cache-tags.ts`), so the next visit rebuilds them: players see a change at once.
+Cache keys include the deployment, so a release never serves the previous one's content. The home
+page refreshes its weekly room count hourly; `/api/version` is a static file. New pages should
+follow the same pattern instead of `connection()` or a short `cacheLife`.
+
 ## Secrets and environment variables
 
 Names are listed in `.env.example`. Values live only in Vercel, GitHub secrets and `.env.local`.

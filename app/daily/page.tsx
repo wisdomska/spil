@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { pageMetadata } from "@/lib/seo";
-import { connection } from "next/server";
 import { Suspense } from "react";
 import { DailySpill } from "@/components/daily/DailySpill";
 import { IntlScope } from "@/components/site/IntlScope";
 import { SiteHeader } from "@/components/site/SiteHeader";
-import { getSettings } from "@/lib/flags";
+import { cachedSettings } from "@/lib/cached";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
@@ -19,8 +18,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function Daily() {
   // The age lock comes from the admin console: read it per request.
-  await connection();
-  const settings = await getSettings();
+  // Only the age lock comes from the server: cached until an admin changes it.
+  const settings = await cachedSettings();
   return (
     <IntlScope scope="daily">
       <DailySpill ageLockHours={settings.ageLockHours} />

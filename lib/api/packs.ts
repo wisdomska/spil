@@ -1,5 +1,5 @@
 import "server-only";
-import { getFlags } from "@/lib/flags";
+import { fetchFlags, getFlags } from "@/lib/flags";
 import {
   editionCounts,
   packEditions,
@@ -56,6 +56,13 @@ async function allLivePacks(paymentsOn: boolean): Promise<Pack[]> {
  */
 export async function livePacks(floor: MinAge): Promise<Pack[]> {
   const flags = await getFlags();
+  const packs = await allLivePacks(flags.payments_enabled);
+  return packsForFloor(packs, floor, flags.adult_packs_enabled);
+}
+
+/** As livePacks, but throws when the flags cannot be read (for long-lived caches, lib/cached.ts). */
+export async function livePacksStrict(floor: MinAge): Promise<Pack[]> {
+  const flags = await fetchFlags();
   const packs = await allLivePacks(flags.payments_enabled);
   return packsForFloor(packs, floor, flags.adult_packs_enabled);
 }

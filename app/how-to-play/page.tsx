@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { pageMetadata } from "@/lib/seo";
 import { InfoPage, Lede, PageTitle, Section } from "@/components/site/InfoPage";
-import { getSettings } from "@/lib/flags";
+import { cachedSettings } from "@/lib/cached";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("pages.howto");
@@ -16,14 +15,9 @@ const ACCENT =
 const OUTLINE =
   "flex items-center justify-center gap-2 rounded-pill border-[1.5px] border-text font-semibold leading-none text-text no-underline hover:text-text";
 
-/** The admin can change the minimum; the page stays static and refreshes it every few minutes. */
+/** The admin can change the minimum; the page is rebuilt on the next visit after a change. */
 async function minPlayers() {
-  "use cache";
-  cacheLife("minutes");
-  // Builds without database access (CI) fall back to the default.
-  return getSettings()
-    .then((s) => s.minPlayers)
-    .catch(() => 2);
+  return (await cachedSettings()).minPlayers;
 }
 
 export default async function HowToPlay() {

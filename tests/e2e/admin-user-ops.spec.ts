@@ -112,7 +112,7 @@ test("switching a game off hides it from Start a game, and the notice reaches pl
     await passAgeGate(player.page);
     await expect(player.page.getByRole("status").filter({ hasText: notice })).toBeVisible();
     await expect(player.page.getByRole("button", { name: /^Spill Score/ })).toBeVisible();
-    // Pages read settings through a 15 second cache, so the change can take that long to show.
+    // Cached pages rebuild on the next visit after an admin change (lib/cache-tags.ts).
     await expect(async () => {
       await player.page.reload();
       await expect(player.page.getByRole("button", { name: /^Spill Score/ })).toBeVisible();

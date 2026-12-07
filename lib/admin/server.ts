@@ -1,4 +1,5 @@
 import "server-only";
+import { expireCachedContent } from "@/lib/cache-tags";
 import { ApiError } from "@/lib/api/errors";
 import { getAdminClient } from "@/lib/supabase/admin";
 import { getUserId } from "@/lib/supabase/server";
@@ -77,6 +78,9 @@ export async function audit(
       after: (after ?? null) as Json,
     });
   if (error) console.error("[audit]", action, error.message);
+  // Every admin change is audited: pages cached until a change (lib/cache-tags.ts) rebuild on
+  // their next visit, so players see it at once.
+  expireCachedContent();
 }
 
 /** Reads every row of a query past PostgREST's 1,000 row page. */

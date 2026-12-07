@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  countryFromTimeZone,
   defaultEdition,
   editionForCountry,
   editionCounts,
@@ -51,5 +52,13 @@ describe("editions", () => {
   it("counts what each edition plays, never zero for a pack with questions", () => {
     expect(editionCounts([null, null, "WA", "GH", "NG"])).toEqual({ global: 2, GH: 4, NG: 4 });
     expect(editionCounts(["GH", "GH"])).toEqual({ global: 2, GH: 2, NG: 2 });
+  });
+
+  it("reads Ghana and Nigeria from the phone's time zone, anywhere else is Global", () => {
+    expect(countryFromTimeZone("Africa/Accra")).toBe("GH");
+    expect(countryFromTimeZone("Africa/Lagos")).toBe("NG");
+    expect(countryFromTimeZone("Europe/London")).toBeNull();
+    expect(countryFromTimeZone(undefined)).toBeNull();
+    expect(defaultEdition(["GH", "NG"], null, countryFromTimeZone("Africa/Accra"))).toBe("GH");
   });
 });

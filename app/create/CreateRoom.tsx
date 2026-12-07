@@ -31,6 +31,7 @@ import {
   type Mode,
   type SetupPath,
 } from "@/lib/game";
+import { deviceCountry } from "@/lib/setup/deviceCountry";
 import { readEdition, readLastGame, saveEdition, saveLastGame } from "@/lib/setup/lastGame";
 import { useBusy } from "@/lib/useBusy";
 
@@ -41,8 +42,6 @@ type Props = {
   ageLockHours: number;
   /** Games switched off in the admin console. */
   disabledModes?: readonly string[];
-  /** Where the host is (ISO country from the edge), for the best-fit edition. */
-  country?: string | null;
 };
 
 /**
@@ -57,7 +56,6 @@ export function CreateRoom({
   questionsPerGame,
   ageLockHours,
   disabledModes = [],
-  country = null,
 }: Props) {
   const t = useTranslations("packs");
   const ts = useTranslations("setup");
@@ -122,7 +120,7 @@ export function CreateRoom({
   /** No edition: a one-tap game, which plays the best fit for this phone. */
   const go = async (mode: Mode, packId: string, questionCount: number, picked?: Edition) => {
     const pack = packs?.find((p) => p.id === packId);
-    const edition = picked ?? defaultEdition(pack?.editions ?? [], readEdition(), country);
+    const edition = picked ?? defaultEdition(pack?.editions ?? [], readEdition(), deviceCountry());
     if (!band) return;
     setError(null);
     setBusy(true);
@@ -310,7 +308,6 @@ export function CreateRoom({
           initialPack={fit.some((p) => p.id === initialPack) ? initialPack : undefined}
           cta={(name) => t("continue", { pack: name })}
           busy={busy}
-          country={country}
           onContinue={(packId, count, edition) => go(game, packId, count, edition)}
           aboveCta={challenge}
           error={error}

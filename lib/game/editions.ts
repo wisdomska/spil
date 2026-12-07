@@ -25,6 +25,16 @@ export function packEditions(regions: Iterable<string | null>): LocalEdition[] {
   return [...(gh ? (["GH"] as const) : []), ...(ng ? (["NG"] as const) : [])];
 }
 
+/**
+ * The country a device's time zone points to, for the editions only. Ghana and Nigeria each have
+ * one IANA zone; anywhere else answers null (Global).
+ */
+export function countryFromTimeZone(timeZone: string | null | undefined): string | null {
+  if (timeZone === "Africa/Accra") return "GH";
+  if (timeZone === "Africa/Lagos") return "NG";
+  return null;
+}
+
 /** The edition a country (ISO code, e.g. from the hosting edge) points to. */
 export function editionForCountry(country: string | null | undefined): Edition {
   const c = country?.toUpperCase();
