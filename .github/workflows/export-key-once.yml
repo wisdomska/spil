@@ -1,0 +1,44 @@
+name: export-key-once
+
+# One-off (owner request 2026-12-07): hands the production service-role key to the owner's
+# session for the new Vercel project, encrypted with that session's public key, so nothing
+# readable reaches the log. Removed in the next commit.
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/export-key-once.yml"]
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+    steps:
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 2.121.0
+      - name: Encrypt the key for the owner's session
+        run: |
+          cat > pub.pem <<'KEY'
+          -----BEGIN PUBLIC KEY-----
+          MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAwR03Vz/8cQln+4dBElSL
+          QZv6omX7YDxvMCADJMmANGyqv5qSp/xKpGEVP/x7O7yFli0x3WgX/oBDvnIrRUcI
+          L+SAJnBaIHUcI1Qb1UFyatbR3OksQT6KbVrKxCHP1dwlhtLJKs0BSqG4SzYhBjZf
+          w6ZrRZLn5ZuUDur1G+Ir2+DadGnmSbJlHL8w38fT7Ijnzgxvog+6edoO6xLyzsE2
+          3Ozrhk0dH5wXPboE1V0sFIbL7E2/1C969kA43JMM/cj4O/+v2Eh6dqcsS8iTvMos
+          RdVY6/t08MJgTRDMhAj7mwl667b0uZE4tgs2qTyfR7+wI7+gW7msDGOOJtGAhyZD
+          NCmWmF8AbmRlOkFyjEaGEHb+kjK/mKDPOt6vP4D+El4Vu3X+OisA5XPSa8e2JA5o
+          YFl/1EjZRv38HLavcAzWNvEd2cDMmHQD7HAINuxIc9r67qM0I6Tkc+4Tze4Myboi
+          udCWqhdHg7Iv/oVfoWuppuJWcQMT7seq/7ErgmVmKqwIKehd7TMCsE6Xc/7hq8Mh
+          PGb5G+yBLG+WOrcrPVySu9bBLCXR/9uvzGfEEz7tA2nkjBNNwmZY2wBPXui/OZab
+          fHjU5DgrZ9yoP7+k89MmeQS96E+vxVdZQD8OnJkOt5jRUCKAoUSvm+XcAqPg4lwz
+          KmCnJfr2Uju1J5E3xEFWD3cCAwEAAQ==
+          -----END PUBLIC KEY-----
+          KEY
+          sed -i 's/^          //' pub.pem
+          key=$(supabase projects api-keys --project-ref vhrtnirvvkiybxjufmsm -o json | jq -r '[.[] | select(.name == "service_role")][0].api_key')
+          [ -n "$key" ] && [ "$key" != null ] || { echo "::error::no service_role key"; exit 1; }
+          echo "::add-mask::$key"
+          printf '%s' "$key" | openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 | base64 -w0 | sed 's/^/ENCRYPTED:/'
+          echo
