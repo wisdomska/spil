@@ -833,7 +833,7 @@
       "h3": "Question stats",
       "p3": "We only show how many people said yes to a question when 3 or more people answered it, so no single answer points back to you.",
       "h4": "How long we keep it",
-      "p4": "Rooms close 24 hours after they open. We keep anonymous counts to improve the packs."
+      "p4": "Rooms close 24 hours after they open, and each room is deleted with all its answers 7 days after it was created. If you play as a guest, your phone keeps a guest profile (your Today's Spill streak, badges and crews) for as long as you keep playing; it is deleted after 90 days without any activity. We keep only anonymous counts, with nothing that points to you, to see how SPIL is used and to improve the packs."
     },
     "termsPage": {
       "title": "Terms",
@@ -1080,6 +1080,8 @@
         "guestsNote": "{n} new this week, {visits} visits in all",
         "playingNow": "Playing now",
         "playingNowNote": "in a live room in the last 5 minutes",
+        "allTime": "All-time players",
+        "allTimeNote": "{n, plural, =0 {everyone who ever played} one {including # past guest} other {including # past guests}}",
         "banned": "Banned",
         "bannedNote": "can't play until lifted"
       },

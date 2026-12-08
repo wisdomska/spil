@@ -392,7 +392,7 @@ insert into public.players (id, room_id, user_id, nickname, avatar, rotation_see
 update public.rooms set host_player_id = 'e1000000-0000-0000-0000-000000000004' where id = 'e0000000-0000-0000-0000-000000000004';
 
 insert into auth.users (id, aud, role, is_anonymous, created_at, last_sign_in_at) values
-  ('66666666-6666-6666-6666-666666666666', 'authenticated', 'authenticated', true, now() - interval '40 days', now() - interval '31 days'),
+  ('66666666-6666-6666-6666-666666666666', 'authenticated', 'authenticated', true, now() - interval '200 days', now() - interval '120 days'),
   ('77777777-7777-7777-7777-777777777777', 'authenticated', 'authenticated', true, now() - interval '40 days', now() - interval '31 days'),
   ('88888888-8888-8888-8888-888888888888', 'authenticated', 'authenticated', true, now() - interval '2 days', now() - interval '1 day');
 insert into auth.users (id, email, aud, role, is_anonymous, created_at, last_sign_in_at) values
@@ -411,7 +411,7 @@ select ok(exists (select 1 from public.rooms where id = 'b0000000-0000-0000-0000
 select ok(not exists (select 1 from public.rate_limits where key = 'test:old'), 'old rate limit windows are removed');
 
 select tests.as_postgres();
-select ok(not exists (select 1 from auth.users where id = '66666666-6666-6666-6666-666666666666'), 'stale anonymous users without players are deleted');
+select ok(not exists (select 1 from auth.users where id = '66666666-6666-6666-6666-666666666666'), 'anonymous users without players and 90 days of no activity are deleted');
 select ok(exists (select 1 from auth.users where id = '77777777-7777-7777-7777-777777777777'), 'anonymous users who still have a player are kept');
 select ok(exists (select 1 from auth.users where id = '88888888-8888-8888-8888-888888888888'), 'recent anonymous users are kept');
 select ok(exists (select 1 from auth.users where id = '99999999-9999-9999-9999-999999999999'), 'non-anonymous users are kept');

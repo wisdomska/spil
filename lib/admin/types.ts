@@ -115,6 +115,10 @@ export type AdminUserSummary = {
   newGuests: number;
   /** Every guest session, including visitors who never played. */
   visitors: number;
+  /** Guests who played and were removed after 90 days without activity (anonymous history). */
+  pastGuests: number;
+  /** Everyone who has ever played: accounts, current guests who played, and past guests. */
+  allTimePlayers: number;
   banned: number;
   /** People in a live room seen in the last five minutes. */
   playingNow: number;

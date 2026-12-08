@@ -105,6 +105,13 @@ export function UsersSection() {
 
   const tiles = s
     ? [
+        {
+          label: t("tiles.allTime"),
+          value: s.allTimePlayers ?? 0,
+          note: t("tiles.allTimeNote", { n: s.pastGuests ?? 0 }),
+          // The headline: a full row on phones and tablets, one of seven on wide screens.
+          wide: true,
+        },
         { label: t("tiles.playingNow"), value: s.playingNow, note: t("tiles.playingNowNote") },
         { label: t("tiles.accounts"), value: s.accounts, note: t("tiles.accountsNote") },
         { label: t("tiles.active"), value: s.activeAccounts, note: t("tiles.activeNote") },
@@ -140,9 +147,11 @@ export function UsersSection() {
         // Hairlines between tiles come from the 1 px gap over the line colour.
         <section
           aria-label={t("summary")}
-          className="grid shrink-0 grid-cols-2 gap-px overflow-hidden rounded-card border border-line bg-line md:grid-cols-3 xl:grid-cols-6"
+          className="grid shrink-0 grid-cols-2 gap-px overflow-hidden rounded-card border border-line bg-line md:grid-cols-3 xl:grid-cols-7"
         >
           {tiles.map((tile) => {
+            const span =
+              "wide" in tile && tile.wide ? "col-span-2 md:col-span-3 xl:col-span-1" : "";
             const body = (
               <>
                 <span className="text-[13px] leading-none font-medium text-text-muted">
@@ -161,12 +170,18 @@ export function UsersSection() {
                 key={tile.label}
                 type="button"
                 onClick={tile.onClick}
-                className="grid content-start gap-2.5 border-0 bg-surface p-5 text-left text-text hover:bg-surface-raised"
+                className={cn(
+                  "grid content-start gap-2.5 border-0 bg-surface p-5 text-left text-text hover:bg-surface-raised",
+                  span,
+                )}
               >
                 {body}
               </button>
             ) : (
-              <div key={tile.label} className="grid content-start gap-2.5 bg-surface p-5">
+              <div
+                key={tile.label}
+                className={cn("grid content-start gap-2.5 bg-surface p-5", span)}
+              >
                 {body}
               </div>
             );

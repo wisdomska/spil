@@ -720,7 +720,7 @@ Ten Postgres tables hold all MVP data; every player-data table cascades from roo
 
 - expire_rooms() Postgres function deletes rooms where expires_at \< now(); called daily by Vercel Cron (or Supabase pg_cron if available).
 
-- Anonymous auth users with no room activity for 30 days are deleted by the same job.
+- Guests (anonymous auth users, never accounts) with no room and no activity of any kind for 90 days (sessions, Today's Spill, games, crews) are deleted by the same job, with their stats and crew memberships. Each leaves one anonymous row in `guest_history` (dates and counts only, no id or name) so adoption can still be tracked (owner decision 2026-12-08).
 
 - Backups: Supabase Free has no point-in-time recovery; content tables (packs, questions) are also exported weekly to the GitHub repo as seed files by CI.
 
@@ -842,7 +842,7 @@ SPIL holds sensitive personal confessions, so privacy is the product's core prom
 
 | Data | Why | Retention |
 |----|----|----|
-| Anonymous auth ID | Link a device to its players | Deleted after 30 days of inactivity |
+| Anonymous auth ID | Link a device to its players, streak, badges and crews | Deleted after 90 days without any activity; an anonymous history row (dates and counts) is kept |
 | Nickname, avatar | Show in room | Deleted with the room (7 days) |
 | Answers, guesses, results | Core game | Deleted with the room (7 days) |
 | Age confirmation flag | Gate 18+ packs | Deleted with the room |
